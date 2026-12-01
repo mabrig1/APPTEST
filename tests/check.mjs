@@ -7,7 +7,7 @@ import {onRequestPost as testConnections} from '../functions/api/test-connection
 import {onRequestPost as lead} from '../functions/api/lead.js';
 import {onRequestPost as proposal} from '../functions/api/proposal.js';
 
-const html=readFileSync('public/index.html','utf8');
+const html=readFileSync('public/legacy.html','utf8');
 const js=readFileSync('public/app.js','utf8');
 const config=JSON.parse(readFileSync('public/active-client.json','utf8'));
 const emailEnv={EMAIL_ENABLED:'true',RESEND_API_KEY:'fake-resend-key',RESEND_FROM_EMAIL:'APPTEST <verified@example.com>',
@@ -47,7 +47,7 @@ test('BOSAL full shop and restaurant are populated with labelled sample merchand
     assert.ok(product.price===null||(typeof product.price==='number'&&product.price>0));
   }
 });
-test('BOSAL storefront is the initial experience, not APPTEST marketing',()=>{
+test('archived BOSAL storefront retains original functionality',()=>{
   assert.match(html,/id="home" hidden/);
   assert.match(html,/id="demo"/);
   assert.match(html,/id="brand-logo-name">BOSAL STORE/);
@@ -188,3 +188,5 @@ test('Worker blocks unsupported API methods and does not route them to static as
   assert.equal(result.status,405);
   assert.equal(assetCalls,0);
 });
+
+test('three password-free business demo entries and photo source credits are present',()=>{const page=readFileSync('public/index.html','utf8');const market=readFileSync('public/market-v5.js','utf8');for(const store of ['bosal','chidex','udochukwu'])assert.equal(readFileSync('public/'+store+'/index.html','utf8'),page);for(const s of ['Restaurant','Supermarket','Phone Sales','Phone Repairs','Phone Accessories','Frozen Foods','capture="environment"','commons.wikimedia.org','Photo preview ready'])assert.ok(market.includes(s),s);assert.doesNotMatch(page,/type="password"/);assert.match(page,/APPTEST V5/);});
