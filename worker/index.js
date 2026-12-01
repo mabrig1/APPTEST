@@ -26,6 +26,14 @@ export default {
         return json(500, {ok:false,error:'Unexpected API error. Try again later.'});
       }
     }
+    // Route the domain root through the fresh showcase asset, not the old cached index.
+    if (url.pathname === '/' && (request.method === 'GET' || request.method === 'HEAD')) {
+      url.pathname = '/showcase/';
+      const asset = await env.ASSETS.fetch(new Request(url, request));
+      const headers = new Headers(asset.headers);
+      headers.set('Cache-Control','no-store, max-age=0');
+      return new Response(asset.body, {status:asset.status,headers});
+    }
     return env.ASSETS.fetch(request);
   }
 };

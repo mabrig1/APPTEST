@@ -179,7 +179,8 @@ test('Cloudflare Worker responds on public API and delegates storefront assets',
   const page=await worker.fetch(new Request('https://apptest.mabrigkorie.org/'),env,{});
   assert.equal(page.status,200);
   assert.match(await page.text(),/APPTEST website/);
-  assert.deepEqual(requests,['/']);
+  assert.deepEqual(requests,['/showcase/']);
+  assert.equal(page.headers.get('Cache-Control'),'no-store, max-age=0');
 });
 test('Worker blocks unsupported API methods and does not route them to static assets',async()=>{
   let assetCalls=0;
@@ -189,4 +190,4 @@ test('Worker blocks unsupported API methods and does not route them to static as
   assert.equal(assetCalls,0);
 });
 
-test('three password-free business demo entries and photo source credits are present',()=>{const page=readFileSync('public/index.html','utf8');const market=readFileSync('public/market-v5.js','utf8');for(const store of ['bosal','chidex','udochukwu'])assert.equal(readFileSync('public/'+store+'/index.html','utf8'),page);for(const s of ['Restaurant','Supermarket','Phone Sales','Phone Repairs','Phone Accessories','Frozen Foods','capture="environment"','commons.wikimedia.org','Photo preview ready'])assert.ok(market.includes(s),s);assert.doesNotMatch(page,/type="password"/);assert.match(page,/APPTEST V5/);});
+test('three password-free business demo entries and photo source credits are present',()=>{const page=readFileSync('public/index.html','utf8');const market=readFileSync('public/market-v5.js','utf8');for(const store of ['bosal','chidex','udochukwu'])assert.equal(readFileSync('public/'+store+'/index.html','utf8'),page);for(const s of ['Restaurant','Supermarket','Phone Sales','Phone Repairs','Phone Accessories','Frozen Foods','capture="environment"','commons.wikimedia.org','Photo preview ready'])assert.ok(market.includes(s),s);assert.doesNotThrow(()=>new Function(market));assert.equal(readFileSync('public/showcase/index.html','utf8'),page);assert.doesNotMatch(page,/type="password"/);assert.match(page,/APPTEST V5/);});

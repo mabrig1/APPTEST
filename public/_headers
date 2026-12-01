@@ -10,3 +10,12 @@
   Cache-Control: no-cache
 /market-v5.css
   Cache-Control: no-cache
+
+/showcase/*
+  Cache-Control: no-cache
+/bosal/*
+  Cache-Control: no-cache
+/chidex/*
+  Cache-Control: no-cache
+/udochukwu/*
+  Cache-Control: no-cache
