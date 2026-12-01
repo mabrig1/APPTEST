@@ -28,3 +28,12 @@
   Cache-Control: no-cache
 /bosal-delivery-v6.css
   Cache-Control: no-cache
+
+/market-v7.js
+  Cache-Control: no-cache
+/market-v7.css
+  Cache-Control: no-cache
+/bosal-delivery-v7.js
+  Cache-Control: no-cache
+/bosal-delivery-v7.css
+  Cache-Control: no-cache
