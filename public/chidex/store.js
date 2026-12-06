@@ -74,7 +74,7 @@ function wireWA(root=document){root.querySelectorAll('.wa-link').forEach(a=>{con
 // Media
 function media(p,cls){if(p.photo&&photos[p.photo]){const [w,h,alt]=photos[p.photo];return '<button class="'+cls+' zoom" type="button" data-zoom="'+p.photo+'" aria-label="Enlarge photo of '+esc(p.name)+'"><img src="'+img(p.photo)+'" width="'+w+'" height="'+h+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">'+(cls==='cmedia'?'<span class="real">Shop photo</span>':'')+'</button>'}return '<div class="'+cls+'"><span class="art'+(p.section==='Phone Repairs'?' repair':'')+'">'+icon(p.icon||'smartphone')+'</span></div>'}
 
-function featured(){$('#featured-list').innerHTML=items.filter(p=>p.featured).map(p=>'<article class="fcard reveal">'+'<div style="position:relative">'+media(p,'fmedia')+'<span class="badge">'+esc(p.brand)+'</span>'+(p.warranty?'<span class="badge badge-warranty">'+esc(p.warranty)+'</span>':'')+'</div><div class="fbody"><small class="cat">'+esc(p.category)+'</small><h3>'+esc(p.name)+'</h3><ul class="specs">'+p.specs.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul><div class="fprice"><div><span>Today’s price</span><strong>Ask on WhatsApp</strong></div><div class="factions"><a class="icon-btn wa-link" href="#" data-wa="p:'+p.id+'" aria-label="Ask about '+esc(p.name)+' on WhatsApp">'+icon('message-circle')+'</a><button class="icon-btn" type="button" data-add="'+p.id+'" aria-label="Add '+esc(p.name)+' to enquiry list">'+icon('plus')+'</button></div></div></div></article>').join('');wireWA($('#featured-list'))}
+function featured(){$('#featured-list').innerHTML=items.filter(p=>p.featured).map(p=>'<article class="fcard">'+'<div style="position:relative">'+media(p,'fmedia')+'<span class="badge">'+esc(p.brand)+'</span>'+(p.warranty?'<span class="badge badge-warranty">'+esc(p.warranty)+'</span>':'')+'</div><div class="fbody"><small class="cat">'+esc(p.category)+'</small><h3>'+esc(p.name)+'</h3><ul class="specs">'+p.specs.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul><div class="fprice"><div><span>Today’s price</span><strong>Ask on WhatsApp</strong></div><div class="factions"><a class="icon-btn wa-link" href="#" data-wa="p:'+p.id+'" aria-label="Ask about '+esc(p.name)+' on WhatsApp">'+icon('message-circle')+'</a><button class="icon-btn" type="button" data-add="'+p.id+'" aria-label="Add '+esc(p.name)+' to enquiry list">'+icon('plus')+'</button></div></div></div></article>').join('');wireWA($('#featured-list'))}
 
 function render(){
 const group=items.filter(p=>p.section===section),cats=['All',...new Set(group.map(p=>p.category))];
@@ -110,7 +110,7 @@ const camera=$('#camera'),consent=$('#consent'),complete=$('#complete');const re
 camera.onchange=()=>{resetProof();const f=camera.files[0];if(f&&f.type.startsWith('image/')&&f.size<=15*1024*1024){proofURL=URL.createObjectURL(f);const im=$('#proof');im.src=proofURL;im.hidden=false;$('#photo-status').textContent='Photo preview ready; nothing is uploaded.'}else{$('#proof').hidden=true;$('#photo-status').textContent='Choose an image up to 15 MB.'}ready()};consent.onchange=ready}
 
 // Photo viewer
-async function zoom(key){const p=photos[key];if(!p)return;const fallback=()=>{const f=$('#fullphoto');f.src=img(key);f.alt=p[2];$('#credit').textContent=p[3]?p[2]+' · AI-generated illustration, not a photo of Chidex':p[2]+' · photographed at Chidex';if(!viewer.open)viewer.showModal()};
+async function zoom(key){const p=photos[key];if(!p)return;const fallback=()=>{const f=document.createElement('img');f.src=img(key);f.alt=p[2];$('#viewer-figure').replaceChildren(f);$('#credit').textContent=p[3]?p[2]+' · AI-generated illustration, not a photo of Chidex':p[2]+' · photographed at Chidex';if(!viewer.open)viewer.showModal()};
 try{const {default:PhotoSwipe}=await import('/vendor/photoswipe/photoswipe.esm.min.js');const keys=Object.keys(photos);const slides=keys.map(k=>({src:img(k),width:photos[k][0],height:photos[k][1],alt:photos[k][2]}));const pswp=new PhotoSwipe({dataSource:slides,index:keys.indexOf(key),showHideAnimationType:'fade',bgOpacity:.92});pswp.init()}catch{fallback()}}
 
 // Events
@@ -136,8 +136,8 @@ $('#sort').addEventListener('change',e=>{sort=e.target.value;render()});
 $('#more').onclick=()=>{limit+=12;render()};
 document.querySelectorAll('[data-nav-section]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();jump(link.dataset.navSection,'All')}));
 
-// Reveal below-the-fold content on scroll
-function reveal(){const els=[...document.querySelectorAll('.reveal:not(.seen)')];if(!('IntersectionObserver' in window)){els.forEach(el=>el.classList.add('seen'));return}const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.remove('pending');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(el=>{el.classList.add('seen');if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pending');io.observe(el)}})}
+// 3D hero (three.js), loaded after the page is interactive. Photo collage stays as the fallback.
+function hero3d(){const el=$('#hero3d'),art=$('#hero-art');if(!el||!art)return;const saveData=navigator.connection&&navigator.connection.saveData;let gl=null;try{gl=document.createElement('canvas').getContext('webgl2')}catch{}if(!gl||saveData)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const go=()=>import('/chidex/hero3d.js').then(m=>{m.mount(el,{reduced});requestAnimationFrame(()=>art.classList.add('is-3d'))}).catch(()=>{});('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:1500}):setTimeout(go,300)}
 
-featured();render();wireWA();reveal();
+featured();render();wireWA();hero3d();
 })();

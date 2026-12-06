@@ -59,3 +59,17 @@ Quick API setup and copy-ready test commands are in docs/CLOUDFLARE_SETUP.md und
 - All assets are local (no Wikimedia calls): photos in `public/chidex/img/` (WebP), fonts Unbounded + Manrope (SIL OFL) in `public/chidex/fonts/`, Lucide icons (ISC) inlined as an SVG sprite.
 - Enquiry list sends a typed-out WhatsApp message. Set `WHATSAPP_NUMBER` at the top of `public/chidex/store.js` once the owner confirms the number; until then wa.me opens without a recipient.
 - Workshop scenes are AI-generated and labelled "Illustration" on the page. Prices stay "on request"; address and opening hours are marked "to be confirmed".
+
+### Design and test skills (December 6, 2026)
+
+Installed for Claude Code under `.claude/skills/` (each folder keeps its upstream licence):
+
+- **impeccable** ([pbakaus/impeccable](https://github.com/pbakaus/impeccable), Apache-2.0): design audit/critique/polish. Run its detector with `sh .claude/skills/impeccable/scripts/impeccable detect --json public/chidex/index.html public/chidex/store.css public/chidex/store.js`. The Chidex page went from 29 findings to 0.
+- **playwright-cli** ([microsoft/playwright-cli](https://github.com/microsoft/playwright-cli), Apache-2.0): browser automation. Browser tests live in `tests/e2e/` (`npm i --no-save @playwright/test && npm run test:e2e`); they are not part of offline CI.
+- **threejs-*** ([CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills), MIT): used for the 3D hero.
+- **Awesome DESIGN.md** ([VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)): format followed by `src/chidex/DESIGN.md`; product facts live in `src/chidex/PRODUCT.md`.
+
+**3D hero:** source `src/chidex/hero3d.src.js`, bundled to `public/chidex/hero3d.js` (three.js r187, ~145 KB gzipped, lazy-loaded; the photo collage stays as the fallback when WebGL is missing or Data Saver is on; reduced-motion users get a still render). Rebuild:
+
+    mkdir -p /tmp/h3 && cd /tmp/h3 && npm i three esbuild
+    NODE_PATH=/tmp/h3/node_modules npx esbuild <repo>/src/chidex/hero3d.src.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=<repo>/public/chidex/hero3d.js

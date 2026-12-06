@@ -9,7 +9,8 @@
     "check": "node --check public/app.js && node --check worker/index.js && node --test tests/*.mjs",
     "dev": "npx wrangler dev",
     "deploy:manual": "npx wrangler deploy",
-    "deploy:check": "npx wrangler deploy --dry-run"
+    "deploy:check": "npx wrangler deploy --dry-run",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.mjs"
   },
   "engines": {
     "node": ">=20"
