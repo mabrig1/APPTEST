@@ -52,3 +52,10 @@ Quick API setup and copy-ready test commands are in docs/CLOUDFLARE_SETUP.md und
 - APPTEST and MABRIG Technologies remain available as the underlying proposal service, editor, and footer credit. The first page sells the client's brand.
 
 **Honesty and safety:** These are **demo prices and proposed stock**, not verified BOSAL inventory or live orders. The shop is for client review before owner approval. Product images are illustrative icons until approved packshots are provided; WhatsApp produces a sample enquiry, not an order confirmation. No real payment or account collection exists.
+
+## Chidex storefront v3 (December 6, 2026)
+
+- Full redesign of **/chidex/**: dark hero with product collage, brand marquee, category bento grid, "Fresh on the counter" cards built from the owner's own shop photos (Oraimo ZB-790, 1st Eagle E40 40,000mAh, itel 20,000mAh, Reyrock S-170 120W, Oraimo CandyLine 2, itel V-series), searchable catalogue, repair desk, visit section.
+- All assets are local (no Wikimedia calls): photos in `public/chidex/img/` (WebP), fonts Unbounded + Manrope (SIL OFL) in `public/chidex/fonts/`, Lucide icons (ISC) inlined as an SVG sprite.
+- Enquiry list sends a typed-out WhatsApp message. Set `WHATSAPP_NUMBER` at the top of `public/chidex/store.js` once the owner confirms the number; until then wa.me opens without a recipient.
+- Workshop scenes are AI-generated and labelled "Illustration" on the page. Prices stay "on request"; address and opening hours are marked "to be confirmed".
