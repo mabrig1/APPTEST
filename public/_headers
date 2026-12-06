@@ -19,6 +19,8 @@
   Cache-Control: no-cache
 /udochukwu/*
   Cache-Control: no-cache
+/Nonso/*
+  Cache-Control: no-cache
 
 /market-v6.js
   Cache-Control: no-cache

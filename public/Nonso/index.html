@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nonso Chicken and Fish</title>
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-style:normal;font-weight:900;font-display:swap;src:url(fonts/archivo-latin-900-normal.woff2) format('woff2')}
+/* VOICE: brisk, trustworthy market cold room in Nsukka — prices up front, no fuss.
+   IDEA: a chest freezer seen from above; the shop is its wire baskets.
+   PICTURE: top-down open freezer packed with chicken, turkey, fish and cartons, frost on the rim.
+   COLOUR and TYPE: cobalt freezer-light dominant, ice white support, label-red accent; Archivo 900 + Archivo.
+   LAYOUT: cobalt nav and hero band, white basket grid, sticky cart drawer, checkout as one calm column. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07121f);--ink:light-dark(#0a1f33,#e8f1fa);--mute:light-dark(#4d6378,#9db3c8);--cob:#0d47a1;--cob2:light-dark(#0a3a85,#0b2f6b);--ice:light-dark(#e7f3ff,#0f2238);--card:light-dark(#ffffff,#0d1c2e);--line:light-dark(#d5e4f2,#1d3350);--red:#ff3b2f;--ok:light-dark(#0b7a4b,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:44px;border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-poultry" viewBox="0 0 64 64"><g transform="rotate(-40 32 32)"><ellipse cx="32" cy="22" rx="13" ry="16" fill="#d98a3d"/><ellipse cx="28" cy="17" rx="5" ry="7" fill="#eeb06b"/><rect x="29" y="35" width="6" height="16" rx="3" fill="#f6efe1"/><circle cx="28" cy="53" r="4" fill="#f6efe1"/><circle cx="36" cy="53" r="4" fill="#f6efe1"/></g></symbol>
+ <symbol id="i-fish" viewBox="0 0 64 64"><path d="M6 32c11-15 31-17 42 0-11 16-31 14-42 0z" fill="#8fb6c9"/><path d="M14 32c8-6 20-7 30 0" stroke="#c9dde7" stroke-width="2" fill="none"/><path d="M46 32l12-11v22z" fill="#6f98ad"/><circle cx="16" cy="29" r="2.6" fill="#0b2233"/></symbol>
+ <symbol id="i-seafood" viewBox="0 0 64 64"><path d="M46 14C31 9 16 19 16 33c0 9 7 16 16 16" fill="none" stroke="#f07a4f" stroke-width="11" stroke-linecap="round"/><path d="M22 22l4 4M18 30l5 2M18 39l5-1" stroke="#ffb08f" stroke-width="2.5" stroke-linecap="round"/><path d="M32 49l-9 8M32 49l1 10M32 49l8 6" stroke="#f07a4f" stroke-width="3.5" stroke-linecap="round"/><path d="M46 14l10-8M46 14l12 2" stroke="#c4583a" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-meat" viewBox="0 0 64 64"><path d="M12 28c4-13 27-18 38-7 9 9 2 25-10 29-13 4-32-6-28-22z" fill="#c8434a"/><path d="M20 31c7-9 19-9 24 0" stroke="#f3cfc4" stroke-width="3" fill="none"/><circle cx="38" cy="38" r="5.5" fill="#f6efe6"/></symbol>
+ <symbol id="i-ready" viewBox="0 0 64 64"><g fill="#f5c542"><rect x="20" y="12" width="5" height="24" rx="2"/><rect x="27" y="8" width="5" height="28" rx="2"/><rect x="34" y="11" width="5" height="25" rx="2"/><rect x="41" y="14" width="5" height="22" rx="2"/></g><path d="M16 28h32l-4 28H20z" fill="#e8452c"/><path d="M24 40c5 4 11 4 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="i-veg" viewBox="0 0 64 64"><path d="M8 42c13-21 35-27 48-23-6 15-27 31-48 23z" fill="#5aa04a"/><g fill="#9fd66b"><circle cx="22" cy="38" r="5"/><circle cx="32" cy="32" r="5"/><circle cx="42" cy="26" r="5"/></g></symbol>
+</svg>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--cob);color:#fff}
+.nav .wrap{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;margin-right:auto;color:#fff;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.nav a.l{color:#dfeaff;text-decoration:none;font-weight:500;padding:10px 6px}
+.cartbtn{display:flex;align-items:center;gap:8px;background:#fff;color:var(--cob)}
+.cartbtn b{background:var(--red);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;padding:0 6px}
+@media(max-width:700px){.nav a.l{display:none}}
+</style>
+<header class="nav"><div class="wrap">
+ <a class="logo" href="#top"><svg viewBox="0 0 32 32"><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M16 3v26M4.7 9.5l22.6 13M4.7 22.5l22.6-13"/><path d="M12 5l4 4 4-4M12 27l4-4 4 4" fill="none"/></g></svg>Nonso Chicken &amp; Fish</a>
+ <a class="l" href="#shop">Shop</a><a class="l" href="#how">How it works</a><a class="l" href="#zones">Delivery</a><a class="l" href="#ceo">About</a><a class="l" href="#visit">Find us</a><a class="l" href="#faq">FAQ</a>
+ <button class="btn cartbtn" id="openCart" aria-label="Open cart">Cart <b id="cartCount">0</b></button>
+</div></header>
+
+<style>
+.hero{background:var(--cob);color:#fff;padding-bottom:0}
+.hero h1{font-size:clamp(34px,5.4vw,56px);max-width:15ch}
+.hero p{color:#d6e5ff;max-width:56ch;font-size:17px;margin:14px 0 0}
+.hero .row{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px;font-weight:700}
+.hero .row span{display:flex;align-items:center;gap:8px}.hero .row i{width:10px;height:10px;border-radius:50%;background:var(--red);display:block}
+.freezer{display:block;width:100%;height:clamp(220px,38vw,440px);object-fit:cover;margin-top:28px;border-radius:22px 22px 0 0;background:#cfe6ff}
+.chk{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.chk select{min-height:44px;border-radius:12px;border:0;padding:8px 12px;background:#fff;color:#0a1f33;max-width:100%}
+.chk output{font-weight:700;color:#fff}
+</style>
+<section class="band hero" id="top"><div class="wrap">
+ <p style="margin:0 0 10px;font-weight:700;color:#fff">Udochukwu Nonso Chicken and Fish Colony · Ogige Market, Nsukka</p>
+ <h1>Frozen chicken and fish from Ogige Market, delivered cold around Nsukka</h1>
+ <p>Order by the kilo or by the carton from our cold room on Slaughter Road. Pick up at the shop, or have it delivered in a two-hour window you choose.</p>
+ <div class="chk"><label for="zoneQuick" style="font-weight:700">Check delivery to</label>
+  <select id="zoneQuick"></select><output id="zoneOut" aria-live="polite"></output></div>
+ <div class="row"><span><i></i>Free pick-up at the cold room</span><span><i></i>Free delivery over ₦100,000</span><span><i></i>Pay on delivery or transfer</span><span><i></i><a href="https://wa.me/2347035989700" target="_blank" rel="noopener" style="color:#fff">WhatsApp 0703 598 9700</a></span></div>
+ <p style="font-size:13px;margin-top:14px;color:#c4d8ff">Preview for the owner's review: prices, delivery fees and areas are placeholders until the shop confirms them.</p>
+ <img class="freezer" src="img/hero-freezer.jpg" alt="Frozen chicken breasts, drumsticks, wings and thighs packed in a frosted freezer drawer" width="1254" height="702" fetchpriority="high">
+</div></section>
+
+<style>
+.shop{background:var(--bg)}
+.shop .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.shop h2{font-size:clamp(28px,3.6vw,40px)}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools input,.tools select{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.tools input{width:min(280px,100%)}
+.chips{display:flex;gap:8px;margin:18px 0 22px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:8px 16px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pic{background:var(--ice);aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;position:relative;background-image:linear-gradient(180deg,rgba(255,255,255,.55),transparent 45%)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic svg{width:46%;height:auto;filter:drop-shadow(0 6px 6px rgba(13,71,161,.18))}
+.tag{position:absolute;z-index:1;left:10px;top:10px;background:var(--red);color:#fff;font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px}
+.body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h3{font-size:18px;font-weight:700;line-height:1.2}
+.body p{margin:0;color:var(--mute);font-size:14px}
+.units{display:flex;gap:6px;flex-wrap:wrap}
+.units button{min-height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;padding:4px 10px;font-size:14px;font-weight:700}
+.units button[aria-pressed=true]{border-color:var(--cob);color:light-dark(var(--cob),#8db8ff)}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.buy .price{font-weight:900;font-size:20px}
+.empty{padding:40px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section class="band shop" id="shop"><div class="wrap">
+ <div class="top"><h2>Shop the cold room</h2>
+  <div class="tools"><input id="q" type="search" placeholder="Search croaker, laps, titus…" aria-label="Search products">
+   <select id="sort" aria-label="Sort"><option value="pop">Most popular</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="az">Name A–Z</option></select></div></div>
+ <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
+ <div class="grid" id="grid"></div>
+ <p class="note">Sample products and prices — replace them with the shop's real stock and price list before going live.</p>
+</div></section>
+
+<style>
+.how{background:var(--ice)}
+.how h2,.zones h2,.faq h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:22px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;list-style:none;padding:0;margin:0}
+.steps li{background:var(--card);border-radius:18px;padding:20px;border:2px solid var(--line)}
+.steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cob);color:#fff;margin-bottom:10px;font-size:18px}
+.steps h3{font-size:19px;font-weight:700;margin-bottom:6px}.steps p{margin:0;color:var(--mute)}
+</style>
+<section class="band how" id="how"><div class="wrap">
+ <h2>From our cold room at Ogige to your freezer</h2>
+ <ol class="steps">
+  <li><b>1</b><h3>Fill your basket</h3><p>Buy single kilos for the week or full cartons for shops, canteens, hostels and parties.</p></li>
+  <li><b>2</b><h3>Pick up or deliver</h3><p>Collect at the cold room on Slaughter Road, or choose a two-hour delivery slot in the next three days.</p></li>
+  <li><b>3</b><h3>We pack it cold</h3><p>Your order is packed straight from the cold room for the trip to you.</p></li>
+  <li><b>4</b><h3>Check, then pay</h3><p>Inspect your items before you pay by transfer or POS, or transfer ahead.</p></li>
+ </ol>
+</div></section>
+
+<style>
+.zones table{width:100%;border-collapse:collapse;background:var(--card)}
+.zones th,.zones td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+.zones th{font-size:14px;color:var(--mute);font-weight:700}
+.zones td.n{text-align:right}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 28px}
+</style>
+<section class="band zones" id="zones"><div class="wrap">
+ <h2>Delivery areas and fees</h2>
+ <div class="zgrid" id="zoneTables"></div>
+ <p class="note">Sample areas and fees, to be confirmed by the shop. Not on the list? <a href="https://wa.me/2347035989700" target="_blank" rel="noopener">WhatsApp 0703 598 9700</a> and we'll quote your area.</p>
+</div></section>
+
+<style>
+.ceo{background:var(--ice)}
+.cgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;max-width:980px}
+@media(max-width:640px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.ceo figure{margin:0}
+.ceo img{display:block;width:100%;max-width:320px;aspect-ratio:3/4;object-fit:cover;object-position:50% 30%;border-radius:20px;border:4px solid var(--card);box-shadow:0 14px 30px rgba(13,71,161,.18)}
+.ceo figcaption{margin-top:12px;font-weight:700;font-size:18px}
+.ceo figcaption span{display:block;font-weight:500;font-size:15px;color:var(--mute)}
+.ceo h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+.ceo p{margin:0 0 16px;font-size:17px;max-width:60ch}
+.ceo .acts{justify-content:flex-start}
+.ceo .acts a{text-decoration:none;display:inline-flex;align-items:center}
+</style>
+<section class="band ceo" id="ceo"><div class="wrap cgrid">
+ <figure><img src="img/ceo-don-williams-onyeka.jpg" alt="Don Williams Onyeka, CEO of Udochukwu Nonso Chicken and Fish Colony" width="446" height="592" loading="lazy">
+  <figcaption>Don Williams Onyeka<span>CEO, Udochukwu Nonso Chicken and Fish Colony</span></figcaption></figure>
+ <div>
+  <h2>Meet the CEO</h2>
+  <p>Don Williams Onyeka leads Udochukwu Nonso Chicken and Fish Colony, the cold room on Slaughter Road at Ogige Market, Nsukka, directly opposite the meat stalls.</p>
+  <p>Order online for delivery around Nsukka, or stop by the shop and pick up your chicken and fish in person.</p>
+  <div class="acts"><a class="btn" href="#shop">Shop now</a><a class="btn ghost" href="https://wa.me/2347035989700" target="_blank" rel="noopener">WhatsApp 0703 598 9700</a><a class="btn ghost" href="#visit">Find the shop</a></div>
+ </div>
+</div></section>
+
+<style>
+.visit{background:var(--cob);color:#fff}
+.visit h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:18px}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+@media(max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+.visit ol{margin:0;padding-left:22px;display:grid;gap:10px;font-size:17px;color:#e3edff}
+.visit ol b{color:#fff}
+.map{width:100%;height:auto;display:block;border-radius:18px;background:#0a3a85}
+</style>
+<section class="band visit" id="visit"><div class="wrap">
+ <h2>Find the cold room at Ogige Market</h2>
+ <div class="vgrid">
+  <ol>
+   <li>Go to <b>Ogige Market, Nsukka</b>.</li>
+   <li>Head to the <b>Slaughter Road</b> side of the market.</li>
+   <li>Look for the main <b>butcher and meat stalls</b>.</li>
+   <li><b>Udochukwu Nonso Chicken and Fish Colony</b> is directly across from them.</li>
+   <li>Lost? WhatsApp us on <a href="https://wa.me/2347035989700" target="_blank" rel="noopener" style="color:#fff;font-weight:700">0703 598 9700</a>.</li>
+  </ol>
+  <svg class="map" viewBox="0 0 520 300" role="img" aria-label="Sketch: Slaughter Road with the meat stalls on one side and the Nonso cold room directly opposite">
+   <rect width="520" height="300" fill="#0a3a85"/>
+   <rect x="0" y="128" width="520" height="44" fill="#3d5f9e"/>
+   <path d="M0 150H520" stroke="#cfe0ff" stroke-width="2" stroke-dasharray="14 12"/>
+   <text x="18" y="156" font-family="Archivo" font-weight="700" font-size="14" fill="#fff">Slaughter Road</text>
+   <g fill="#c8434a"><rect x="190" y="52" width="58" height="60" rx="6"/><rect x="256" y="52" width="58" height="60" rx="6"/><rect x="322" y="52" width="58" height="60" rx="6"/></g>
+   <text x="285" y="38" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="15" fill="#ffd6d3">Meat stalls</text>
+   <rect x="232" y="190" width="108" height="72" rx="8" fill="#ffffff"/><rect x="232" y="242" width="108" height="20" fill="#ff3b2f"/>
+   <text x="286" y="222" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="16" fill="#0d47a1">NONSO</text>
+   <text x="286" y="256" text-anchor="middle" font-family="Archivo" font-weight="700" font-size="11" fill="#fff">COLD ROOM</text>
+   <path d="M286 116v68" stroke="#f5c542" stroke-width="3" stroke-dasharray="5 5"/><path d="M279 176l7 10 7-10" fill="#f5c542"/>
+   <text x="360" y="232" font-family="Archivo" font-weight="700" font-size="13" fill="#f5c542">Directly opposite</text>
+   <text x="18" y="286" font-family="Archivo" font-size="12" fill="#9db8e8">Ogige Market, Nsukka · sketch, not to scale</text>
+  </svg>
+ </div>
+
+ <style>
+ .area{margin-top:28px;display:grid;gap:14px}
+ .area svg{width:100%;height:auto;display:block;border-radius:18px;background:#0b2a5c}
+ .area .acts{justify-content:flex-start;margin:0}
+ .area a.btn{text-decoration:none;display:inline-flex;align-items:center;background:#fff;color:var(--cob)}
+ .area small{color:#c4d8ff}
+ </style>
+ <div class="area">
+  <h3 style="font-size:22px">Where Ogige Market is in Nsukka</h3>
+  <svg viewBox="0 0 760 270" role="img" aria-label="Simplified map of central Nsukka: Enugu Road runs diagonally, Aku Road and Orba Road branch off it, and Ogige Market sits just north-east of Enugu Road">
+   <g stroke="#1d4282" stroke-width="2" fill="none">
+    <path d="M0 60H760M0 120H760M0 200H760M120 0V270M260 0V270M420 0V270M560 0V270M690 0V270"/>
+    <path d="M40 0L180 270M600 0L470 270M330 0L640 270"/>
+   </g>
+   <path d="M180 -10L470 280" stroke="#4d74b8" stroke-width="22" stroke-linecap="round"/>
+   <path d="M300 112L282 280" stroke="#3a62a8" stroke-width="12" stroke-linecap="round"/>
+   <path d="M392 202L560 262" stroke="#3a62a8" stroke-width="12" stroke-linecap="round"/>
+   <path d="M20 150L200 280" stroke="#3a62a8" stroke-width="12" stroke-linecap="round"/>
+   <g font-family="Archivo" font-weight="700" fill="#e3edff" font-size="15">
+    <text transform="translate(392 196) rotate(45)" text-anchor="middle">Enugu Rd</text>
+    <text transform="translate(272 220) rotate(-84)" text-anchor="middle">Aku Rd</text>
+    <text transform="translate(500 236) rotate(20)" text-anchor="middle">Orba Rd</text>
+    <text transform="translate(92 214) rotate(36)" text-anchor="middle">New Anglican Rd</text>
+    <text x="70" y="40" font-size="14" fill="#9db8e8">NSUKKA</text>
+   </g>
+   <g transform="translate(372 100)">
+    <circle r="34" fill="#ff3b2f" opacity=".18"/>
+    <path d="M0 18C-14 2-18-6-18-14a18 18 0 0 1 36 0c0 8-4 16-18 32z" fill="#ff3b2f" stroke="#fff" stroke-width="3"/>
+    <circle cy="-14" r="6" fill="#fff"/>
+   </g>
+   <g font-family="Archivo">
+    <text x="402" y="92" font-weight="900" font-size="18" fill="#fff">Ogige Market</text>
+    <text x="402" y="112" font-size="13" fill="#c4d8ff">Nonso cold room: Slaughter Road side,</text>
+    <text x="402" y="129" font-size="13" fill="#c4d8ff">opposite the meat stalls</text>
+   </g>
+  </svg>
+  <div class="acts"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Ogige+Market+Nsukka" target="_blank" rel="noopener">Open in Google Maps</a></div>
+  <small>Simplified map, not to scale. Once inside the market, follow the steps above to reach the cold room.</small>
+ </div>
+</div></section>
+
+<style>
+.faq details{border-bottom:2px solid var(--line);padding:6px 0}
+.faq summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:18px;cursor:pointer}
+.faq details p{margin:0 0 14px;color:var(--mute);max-width:70ch}
+footer{background:var(--cob2);color:#d6e5ff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
+footer b{color:#fff;font-size:20px}
+</style>
+<section class="band faq" id="faq"><div class="wrap">
+ <h2>Questions</h2>
+ <details><summary>Will my food arrive still frozen?</summary><p>Orders are packed straight from the cold room and sent out promptly. Check everything at the door — if anything has thawed, don't accept it and tell the rider.</p></details>
+ <details><summary>Can I come to the shop instead?</summary><p>Yes. Choose "Pick up at the cold room" at checkout, or just walk in. We're on the Slaughter Road side of Ogige Market, directly opposite the meat stalls.</p></details>
+ <details><summary>What's the difference between 1 kg and a carton?</summary><p>Kilo packs are for home use. Cartons are the supplier's full box at a lower price per kilo — good for restaurants, caterers, hostels and big families.</p></details>
+ <details><summary>How do I know my order was delivered?</summary><p>At the handover our rider takes a photo of your items and asks the person collecting to sign on the rider's phone. The shop keeps that record with your order number, so any question about a delivery can be checked.</p></details>
+ <details><summary>How do I pay?</summary><p>Pay on delivery by bank transfer or POS, or choose transfer before dispatch at checkout and we'll send our account details with your order confirmation.</p></details>
+ <details><summary>Can I change or cancel an order?</summary><p>Yes, any time before it's packed. WhatsApp your order number and the change to <a href="https://wa.me/2347035989700" target="_blank" rel="noopener">0703 598 9700</a>.</p></details>
+</div></section>
+
+<style>
+.pod{background:var(--bg)}
+.pod .head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.pod h2{font-size:clamp(28px,3.6vw,40px)}
+.pgrid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.pcard form,.pcard{margin-top:0}
+.shot{position:relative;border:2px dashed var(--line);border-radius:14px;background:var(--ice);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;text-align:center}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camlbl{display:inline-flex;align-items:center;gap:8px;cursor:pointer;position:relative}
+.camlbl input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.camlbl:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.sig{width:100%;height:170px;border:2px solid var(--line);border-radius:12px;background:#fff;touch-action:none;display:block;cursor:crosshair}
+.plist{display:grid;gap:12px}
+.pitem{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
+.pitem img,.pitem .noimg{width:96px;height:72px;object-fit:cover;border-radius:10px;background:var(--ice);display:block}
+.pitem b{display:block;font-size:16px}.pitem small{color:var(--mute);display:block}
+.chipS{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:1px}
+.chipS.ok{background:#d9f5e6;color:#0b6b40}.chipS.no{background:#ffe1df;color:#b3261e}
+.pmsg{border-radius:12px;padding:12px 14px;background:var(--ice);font-size:15px;margin:0 0 18px}
+.pmsg:empty{display:none}
+.pdet img.big{width:100%;border-radius:14px;display:block;background:var(--ice)}
+.pdet img.sigimg{width:100%;max-width:360px;background:#fff;border:2px solid var(--line);border-radius:12px;display:block}
+.pdet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0}
+.pdet dt{color:var(--mute);font-size:14px}.pdet dd{margin:0;font-weight:700}
+</style>
+<section class="band pod" id="delivery" hidden><div class="wrap">
+ <div class="head"><div><h2>Proof of delivery</h2><p style="margin:6px 0 0;color:var(--mute)">For Nonso riders and staff: photograph the handover, get the customer's signature, then save.</p></div><a class="btn ghost" href="#top">Back to shop</a></div>
+ <p class="pmsg" id="podMsg"></p>
+ <div class="pgrid">
+  <form class="pcard" id="podForm" novalidate>
+   <h3 style="font-size:22px">New delivery record</h3>
+   <div class="two"><label class="f">Order number<input id="pOrder" placeholder="NS-1206-4821" autocomplete="off"></label><label class="f">Customer name<input id="pCust" autocomplete="off"></label></div>
+   <label class="f">Delivery area<select id="pZone"></select></label>
+   <fieldset><legend>Result</legend><div class="slots"><label><input type="radio" name="pst" value="delivered" checked><span>Delivered</span></label><label><input type="radio" name="pst" value="failed"><span>Not delivered</span></label></div></fieldset>
+   <label class="f" id="pReasonW" hidden>Reason<select id="pReason"><option>Customer not reachable</option><option>Customer not at address</option><option>Customer refused items</option><option>Wrong address</option><option>Other</option></select></label>
+   <div><div style="font-weight:700;font-size:15px;margin-bottom:6px">Photo of the handover</div>
+    <div class="shot"><div id="pShotEmpty" style="padding:16px;color:var(--mute)">Show the items with the customer, or at the door. The order number and time are stamped on the photo.</div><img id="pShotImg" alt="Delivery photo preview" hidden></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><label class="btn camlbl">Take photo<input id="pCam" type="file" accept="image/*" capture="environment"></label><label class="btn ghost camlbl">Choose from gallery<input id="pGal" type="file" accept="image/*"></label></div></div>
+   <label class="f" id="pRecvW">Received by<input id="pRecv" placeholder="Name of the person who collected" autocomplete="off"></label>
+   <div id="pSigW"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:15px">Customer signature</span><button type="button" class="rm" id="pSigClear">Clear</button></div><canvas class="sig" id="pSig" aria-label="Signature pad: customer signs here with a finger"></canvas></div>
+   <label class="f">Note (optional)<input id="pNote" placeholder="e.g. left with security at the gate" autocomplete="off"></label>
+   <p class="err" id="pErr" aria-live="polite"></p>
+   <button class="btn" type="submit" id="pSave">Save proof of delivery</button>
+  </form>
+  <div>
+   <div class="head" style="margin-bottom:12px"><h3 style="font-size:22px">Recent deliveries</h3><input id="pSearch" type="search" placeholder="Search order or customer" aria-label="Search deliveries" style="min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);width:min(260px,100%)"></div>
+   <div class="plist" id="pList"><div class="empty">Loading delivery records…</div></div>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <div><b>Udochukwu Nonso Chicken and Fish Colony</b><br>Slaughter Road, opposite the meat section<br>Ogige Market, Nsukka, Enugu State</div>
+ <div><a href="https://wa.me/2347035989700" target="_blank" rel="noopener" style="color:#fff;font-weight:700">WhatsApp: 0703 598 9700</a><br>Frozen chicken and fish<br>Pick-up and delivery around Nsukka<br><a href="#delivery" style="color:#fff;font-weight:700">Riders: proof of delivery</a><br>© <span id="yr"></span> Nonso Chicken and Fish</div>
+</div></footer>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(3,15,30,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--bg);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.25)}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:2px solid var(--line)}
+.dhead h2{font-size:24px}
+.x{min-width:44px;min-height:44px;border:0;background:var(--ice);border-radius:12px;font-size:22px;line-height:1}
+.dbody{flex:1;overflow-y:auto;padding:12px 18px}
+.line{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .th{background:var(--ice);border-radius:12px;display:grid;place-items:center;height:52px;overflow:hidden}.line .th img{width:52px;height:52px;object-fit:cover}.line .th svg{width:36px;height:36px}
+.line h4{margin:0;font-size:15px;line-height:1.25}.line small{color:var(--mute)}
+.qty{display:flex;align-items:center;gap:4px;margin-top:6px}
+.qty button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:900}
+.qty span{min-width:28px;text-align:center;font-weight:700}
+.rm{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:6px 0 0;min-height:32px}
+.dfoot{padding:16px 18px;border-top:2px solid var(--line);display:grid;gap:8px}
+.sum{display:flex;justify-content:space-between;gap:10px}.sum.t{font-weight:900;font-size:20px}
+.free{font-size:14px;color:var(--ok);font-weight:700}
+.bar{height:8px;background:var(--ice);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your cart" aria-hidden="true">
+ <div class="dhead"><h2>Your cart</h2><button class="x" data-close aria-label="Close cart">×</button></div>
+ <div class="dbody" id="lines"></div>
+ <div class="dfoot" id="dfoot"></div>
+</aside>
+
+<style>
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 12px;background:rgba(3,15,30,.6)}
+.modal.on{display:flex}
+.sheet{background:var(--bg);border-radius:20px;width:min(560px,100%);padding:22px;position:relative}
+.sheet h2{font-size:28px;margin:0 44px 6px 0}
+.sheet .x{position:absolute;right:14px;top:14px}
+form{display:grid;gap:14px;margin-top:14px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
+label.f input,label.f select,label.f textarea{min-height:46px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-weight:400}
+label.f textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots label{position:relative}.slots input{position:absolute;opacity:0}
+.slots span{display:block;min-height:44px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-weight:700;font-size:14px;background:var(--card)}
+.slots input:checked+span{border-color:var(--cob);background:var(--cob);color:#fff}
+.slots input:focus-visible+span{outline:3px solid var(--red)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:700;font-size:15px;margin-bottom:6px}
+.pay label{display:flex;gap:10px;align-items:center;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.pay input{width:20px;height:20px;accent-color:var(--cob)}
+.err{color:var(--red);font-size:14px;font-weight:700;min-height:1em;margin:0}
+.recap{background:var(--ice);border-radius:14px;padding:14px;display:grid;gap:4px}
+.done{text-align:center}.done .tick{width:72px;height:72px;margin:6px auto 10px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.done pre{text-align:left;white-space:pre-wrap;background:var(--ice);border-radius:12px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:240px;overflow:auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.acts a{text-decoration:none;display:inline-flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:70;transition:transform .25s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<style>
+.wa{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 18px 10px 14px;border-radius:999px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.wa svg{width:26px;height:26px}
+@media(max-width:420px){.wa span{display:none}.wa{padding:12px}}
+</style>
+<a class="wa" href="https://wa.me/2347035989700?text=Hello%20Nonso%20Chicken%20and%20Fish%2C%20I%20want%20to%20order" target="_blank" rel="noopener" aria-label="Chat with the shop on WhatsApp, 0703 598 9700"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp us</span></a>
+
+
+<script src="app.js"></script>
+</body>
+</html>
