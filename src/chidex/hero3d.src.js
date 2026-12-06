@@ -3,7 +3,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial,
   MeshBasicMaterial, PlaneGeometry, CanvasTexture, SRGBColorSpace, ACESFilmicToneMapping,
-  DirectionalLight, PMREMGenerator, CatmullRomCurve3, TubeGeometry, Vector3, SphereGeometry, MathUtils
+  DirectionalLight, PMREMGenerator, CatmullRomCurve3, TubeGeometry, Vector3, SphereGeometry, MathUtils, InstancedMesh, Object3D
 } from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -87,7 +87,7 @@ function drawLed(s, pct) {
 
 export function mount(el, {reduced = false} = {}) {
   const renderer = new WebGLRenderer({antialias: true, alpha: true, powerPreference: 'low-power'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 1.75));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   el.appendChild(renderer.domElement);
@@ -111,7 +111,7 @@ export function mount(el, {reduced = false} = {}) {
 
   // Phone
   const phone = new Group();
-  const phoneBody = new Mesh(new RoundedBoxGeometry(1.5, 3.1, 0.16, 6, 0.2),
+  const phoneBody = new Mesh(new RoundedBoxGeometry(1.5, 3.1, 0.16, 4, 0.2),
     new MeshPhysicalMaterial({color: 0x1b231e, metalness: 0.65, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12}));
   phone.add(phoneBody);
   const screenTex = canvasTexture(512, 1060);
@@ -124,7 +124,7 @@ export function mount(el, {reduced = false} = {}) {
 
   // Power bank (dark body, orange strap like the 1st Eagle E40 on the counter)
   const bank = new Group();
-  const bankBody = new Mesh(new RoundedBoxGeometry(1.4, 2.55, 0.48, 6, 0.16),
+  const bankBody = new Mesh(new RoundedBoxGeometry(1.4, 2.55, 0.48, 4, 0.16),
     new MeshPhysicalMaterial({color: 0x101512, metalness: 0.25, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.35}));
   bank.add(bankBody);
   const strap = new Mesh(new RoundedBoxGeometry(0.16, 1.5, 0.05, 3, 0.02),
@@ -150,7 +150,7 @@ export function mount(el, {reduced = false} = {}) {
     a, new Vector3(a.x + 0.05, a.y - 0.55, a.z + 0.1), new Vector3((a.x + b.x) / 2, Math.min(a.y, b.y) - 0.9, (a.z + b.z) / 2 + 0.2),
     new Vector3(b.x - 0.02, b.y - 0.55, b.z), b
   ]);
-  const cable = new Mesh(new TubeGeometry(curve, 96, 0.04, 10, false),
+  const cable = new Mesh(new TubeGeometry(curve, 72, 0.04, 8, false),
     new MeshStandardMaterial({color: 0xe7efe4, roughness: 0.45, metalness: 0.05}));
   rig.add(cable);
   const plugGeo = new RoundedBoxGeometry(0.16, 0.28, 0.1, 2, 0.04);
@@ -163,14 +163,14 @@ export function mount(el, {reduced = false} = {}) {
     rig.add(plug);
   }
   // Energy pulses travelling along the cable
-  const pulseGeo = new SphereGeometry(0.055, 16, 12);
+  const pulseGeo = new SphereGeometry(0.055, 12, 8);
   const pulseMat = new MeshBasicMaterial({color: 0xc6f135, toneMapped: false});
-  const pulses = Array.from({length: 5}, (_, i) => {
-    const m = new Mesh(pulseGeo, pulseMat);
-    m.userData.offset = i / 5;
-    rig.add(m);
-    return m;
-  });
+  // One instanced draw call for all pulses (threejs-performance: fewer draw calls)
+  const PULSES = 5;
+  const pulses = new InstancedMesh(pulseGeo, pulseMat, PULSES);
+  pulses.frustumCulled = false;
+  rig.add(pulses);
+  const dummy = new Object3D();
 
   // Soft contact shadow
   const sh = canvasTexture(256, 256);
@@ -228,11 +228,14 @@ export function mount(el, {reduced = false} = {}) {
     rig.position.y = Math.sin(t * 0.9) * 0.06;
     phone.position.y = 0.2 + Math.sin(t * 1.3 + 1) * 0.05;
     dragYaw *= 0.985;
-    for (const m of pulses) {
-      const u = (t * 0.32 + m.userData.offset) % 1;
-      m.position.copy(curve.getPointAt(u));
-      m.scale.setScalar(pct >= 100 ? 0.0001 : 0.7 + Math.sin(u * Math.PI) * 0.5);
+    for (let i = 0; i < PULSES; i++) {
+      const u = (t * 0.32 + i / PULSES) % 1;
+      curve.getPointAt(u, dummy.position);
+      dummy.scale.setScalar(pct >= 100 ? 0.0001 : 0.7 + Math.sin(u * Math.PI) * 0.5);
+      dummy.updateMatrix();
+      pulses.setMatrixAt(i, dummy.matrix);
     }
+    pulses.instanceMatrix.needsUpdate = true;
     renderer.render(scene, camera);
   }
 
@@ -252,6 +255,11 @@ export function mount(el, {reduced = false} = {}) {
   };
   (document.fonts?.ready || Promise.resolve()).then(() => { lastPct = -1; firstPaint(); });
   firstPaint();
+
+  if (/[?&]debug3d\b/.test(location.search)) {
+    window.__chidex3d = () => ({calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+      geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length});
+  }
 
   return {
     dispose() {

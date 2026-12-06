@@ -86,16 +86,21 @@ let matched=group.filter(p=>(category==='All'||p.category===category)&&(p.name+'
 if(sort==='az')matched.sort((a,b)=>a.name.localeCompare(b.name));
 else matched.sort((a,b)=>(b.photo?1:0)-(a.photo?1:0));
 $('#count').textContent='Showing '+Math.min(matched.length,limit)+' of '+matched.length+' '+(section==='Phone Repairs'?'repair services':'listings');
-$('#products').innerHTML=matched.slice(0,limit).map((p,i)=>{const repair=p.section==='Phone Repairs';return '<article class="card" style="animation-delay:'+(i%12)*35+'ms">'+media(p,'cmedia')+'<div class="cbody"><small>'+esc(p.category)+'</small><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||p.unit)+'</p><div class="cfoot"><span>'+(repair?'Free check first':'Price on request')+'</span><button class="add'+(cart[p.id]?' added':'')+'" type="button" data-add="'+p.id+'">'+icon(cart[p.id]?'badge-check':'plus')+(repair?'Request':'Enquire')+'</button></div></div></article>'}).join('')||'<p class="empty">Nothing matches “'+esc(query)+'”. Try another word, or ask on WhatsApp.</p>';
+$('#products').innerHTML=matched.slice(0,limit).map((p,i)=>{const repair=p.section==='Phone Repairs';return '<article class="card">'+media(p,'cmedia')+'<div class="cbody"><small>'+esc(p.category)+'</small><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||p.unit)+'</p><div class="cfoot"><span>'+(repair?'Check &amp; quote first':'Price on request')+'</span><button class="add'+(cart[p.id]?' added':'')+'" type="button" data-add="'+p.id+'">'+icon(cart[p.id]?'badge-check':'plus')+(repair?'Request':'Enquire')+'</button></div></div></article>'}).join('')||'<p class="empty">Nothing matches “'+esc(query)+'”. Try another word, or ask on WhatsApp.</p>';
 $('#more').hidden=matched.length<=limit;badge()}
 
-function badge(){const n=Object.values(cart).reduce((a,b)=>a+b,0);$('#basket-count').textContent=n}
+function count(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function charge(el,n){const f=Math.min(n,5)/5;el.style.width='calc('+(f*100)+'% - '+(f*5)+'px)'}
+function badge(){const n=count();$('#basket-count').textContent=n;charge($('#basket-fill'),n);document.querySelectorAll('[data-repair]').forEach(b=>{const p=items.find(x=>x.name===b.dataset.repair);b.classList.toggle('added',!!(p&&cart[p.id]))})}
+let toastTimer=0;
+function toast(p){const t=$('#toast'),n=count();$('#toast-text').innerHTML=esc(p.name)+' added<small>'+n+' item'+(n===1?'':'s')+(n>=5?' · fully charged, send it':' · send when ready')+'</small>';t.hidden=false;requestAnimationFrame(()=>charge($('#toast-fill'),n));clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},4000)}
+function addItem(pid,btn){if(order){openCart();return}cart[pid]=(cart[pid]||0)+1;badge();bump();const p=items[+pid];if(btn&&btn.classList.contains('add')){btn.classList.add('added');btn.innerHTML=icon('badge-check')+(p.section==='Phone Repairs'?'Request':'Enquire')}$('#basket-status').textContent=p.name+' added to your enquiry list.';toast(p)}
 function bump(){basket.classList.remove('bump');void basket.offsetWidth;basket.classList.add('bump')}
 function jump(sec,cat){section=sec;category=cat||'All';query='';const qi=$('#query');if(qi)qi.value='';limit=12;render();$('#catalog').scrollIntoView({block:'start'})}
 
 // Enquiry drawer + delivery demo
 function resetProof(){if(proofURL)URL.revokeObjectURL(proofURL);proofURL=null}
-function openCart(){renderCart();if(!checkout.open)checkout.showModal()}
+function openCart(){$('#toast').hidden=true;renderCart();if(!checkout.open)checkout.showModal()}
 function renderCart(){
 const selected=items.filter(p=>cart[p.id]);
 $('#cartlines').innerHTML=selected.length?selected.map(p=>'<div class="line"><span>'+esc(p.name)+'<br><small>'+esc(p.unit||'')+'</small></span><span class="qty"><button type="button" data-minus="'+p.id+'" aria-label="Remove one">−</button>'+cart[p.id]+'<button type="button" data-plus="'+p.id+'" aria-label="Add one">+</button></span></div>').join(''):'<div class="empty-cart">Your enquiry list is empty.<br>Tap <b>Enquire</b> on any item to add it.</div>';
@@ -119,7 +124,8 @@ if(d.zoom){zoom(d.zoom);return}
 if(d.jump){jump(d.jump,d.cat);return}
 if(d.section){section=d.section;category='All';limit=12;render();return}
 if(d.category){category=d.category;limit=12;render();return}
-if(d.add!==undefined){if(order){openCart();return}cart[d.add]=(cart[d.add]||0)+1;badge();bump();if(b.classList.contains('add')){b.classList.add('added');b.innerHTML=icon('badge-check')+(items[+d.add].section==='Phone Repairs'?'Request':'Enquire')}$('#basket-status').textContent=items[+d.add].name+' added to your enquiry list.';return}
+if(d.add!==undefined){addItem(d.add,b);return}
+if(d.repair){const p=items.find(x=>x.name===d.repair);if(p)addItem(p.id,b);return}
 if(d.plus!==undefined&&!order){cart[d.plus]=(cart[d.plus]||0)+1;renderCart();badge();return}
 if(d.minus!==undefined&&!order){cart[d.minus]=Math.max(0,(cart[d.minus]||0)-1);if(!cart[d.minus])delete cart[d.minus];renderCart();badge();render();return}
 if(b.id==='start-order'){if(!Object.keys(cart).length)return;order={ref:'DEMO-'+Math.random().toString(36).slice(2,8).toUpperCase(),stage:0,repair:items.some(p=>cart[p.id]&&p.section==='Phone Repairs'),method:($('#method')||{}).value||'Store pickup'};renderCart();return}
@@ -127,6 +133,7 @@ if(b.id==='advance'){order.stage++;renderCart();return}
 if(b.id==='complete'&&proofURL&&$('#consent').checked){order.stage++;resetProof();renderCart();return}
 if(b.id==='new-order'){order=null;cart={};resetProof();renderCart();badge();render()}});
 basket.onclick=openCart;
+$('#toast-open').onclick=openCart;
 $('#try-delivery').onclick=openCart;
 $('#close-checkout').onclick=()=>checkout.close();
 $('#close-viewer').onclick=()=>viewer.close();

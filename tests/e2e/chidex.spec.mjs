@@ -1,5 +1,5 @@
 // Browser tests for the Chidex storefront. Not part of `npm test` (CI runs offline unit checks only).
-// Run: npm i --no-save @playwright/test && npx playwright test -c tests/e2e/playwright.config.mjs
+// Run: npm i --no-save @playwright/test @axe-core/playwright && npx playwright test -c tests/e2e/playwright.config.mjs
 import {test, expect} from '@playwright/test';
 
 test.beforeEach(async ({page}) => {
@@ -54,4 +54,42 @@ test('no console errors on load', async ({page}) => {
   await page.reload();
   await page.waitForTimeout(2000);
   expect(errors).toEqual([]);
+});
+
+test('repair fault buttons add to the list and show the charge toast', async ({page}) => {
+  await page.getByRole('button', {name: /Screen & display/}).click();
+  await expect(page.locator('#basket-count')).toHaveText('1');
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect(page.locator('#toast-text')).toContainText('Screen replacement added');
+  await page.locator('#toast-open').click();
+  await expect(page.locator('#checkout')).toBeVisible();
+  await expect(page.locator('#cartlines')).toContainText('Screen replacement');
+});
+
+test('no serious or critical accessibility violations (axe)', async ({page}) => {
+  let AxeBuilder;
+  try { ({default: AxeBuilder} = await import('@axe-core/playwright')); } catch { test.skip(true, 'npm i --no-save @axe-core/playwright'); }
+  await page.waitForTimeout(1500);
+  const r = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  const bad = r.violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id);
+  expect(bad).toEqual([]);
+});
+
+test('touch targets are at least 44px tall on the catalogue', async ({page}) => {
+  const small = await page.evaluate(() => [...document.querySelectorAll('#catalog button, #catalog input, #catalog select, .services button')]
+    .filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.height < 44).length);
+  expect(small).toBe(0);
+});
+
+test('keyboard users see focus and can open the enquiry list', async ({page, isMobile}) => {
+  test.skip(isMobile, 'keyboard path is desktop-only');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip')).toBeFocused();
+  await page.locator('#basket').focus();
+  const outline = await page.locator('#basket').evaluate(e => getComputedStyle(e).outlineStyle);
+  expect(outline).not.toBe('none');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#checkout')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#checkout')).toBeHidden();
 });

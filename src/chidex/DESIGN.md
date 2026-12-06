@@ -134,6 +134,9 @@ A phone-shop counter after dark: the ink-black shelf, the volt-green Oraimo pack
 - **Featured product card:** shop photo (4:3.4) with brand badge and optional warranty badge, spec list with rotated volt-deep square bullets, footer with "Ask on WhatsApp" and an add-to-enquiry button.
 - **Catalogue card:** photo marked "Shop photo", or an ink tile with a Lucide line icon when no photo exists. "Price on request" / "Free check first", plus an Enquire / Request button that turns volt once added.
 - **Enquiry drawer:** right-side dialog; builds a WhatsApp message from the list; keeps the delivery demo with consented camera proof.
+- **Enquiry battery (signature detail):** the header Enquiries button carries a small battery that fills one fifth per item (full at 5). Adding an item shows a dark toast with the same battery, the item name and "View list". Delight comes from the product world (charging), never confetti.
+- **Repair fault buttons:** each fault in the repair desk is a button that adds that repair to the list; a volt ring and filled plus show it was added.
+- **Touch targets:** every control is at least 44px tall.
 - **Illustration tag:** every AI-generated workshop image carries a small "Illustration" label.
 
 ## Do's and Don'ts
