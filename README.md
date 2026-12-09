@@ -73,3 +73,8 @@ Installed for Claude Code under `.claude/skills/` (each folder keeps its upstrea
 
     mkdir -p /tmp/h3 && cd /tmp/h3 && npm i three esbuild
     NODE_PATH=/tmp/h3/node_modules npx esbuild <repo>/src/chidex/hero3d.src.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=<repo>/public/chidex/hero3d.js
+
+## New System Pharmacy proposal
+
+- `/newsystempharmacy/` is a branded, isolated static demo adapted from [PharmaRx](https://github.com/mabrig1/PharmaRx-Modern-Digital-Pharmacy).
+- Product catalogue, demo checkout, pharmacist enquiry, refill planner, stock and expiry review, tracking and local admin. No actual medicines are sold; no real patient information, prescriptions, payments or messages are collected. Stock, prices, and storefront imagery are illustrative. Address, licensing and contacts require owner verification before any real launch.
